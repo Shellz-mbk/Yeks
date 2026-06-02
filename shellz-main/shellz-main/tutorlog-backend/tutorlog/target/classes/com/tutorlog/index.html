@@ -1,0 +1,724 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+ <title>TutorLog</title>
+ <style>
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; }
+
+ /* NAV */
+ .navbar {
+ background: #2c3e50;
+ color: white;
+ padding: 12px 24px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ }
+ .navbar h1 { font-size: 20px; }
+ .navbar-links a {
+ color: white;
+ margin-left: 16px;
+ cursor: pointer;
+ text-decoration: none;
+ font-size: 14px;
+ padding: 6px 10px;
+ border-radius: 4px;
+ }
+ .navbar-links a:hover { background: rgba(255,255,255,0.15); }
+ .navbar-links a.logout { color: #e74c3c; }
+ #nav-user { font-size: 13px; color: #bdc3c7; }
+
+ /* LAYOUT */
+ .container { max-width: 900px; margin: 30px auto; padding: 0 16px; }
+ .section { display: none; }
+ .section.active { display: block; }
+ .page-title { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 8px; }
+
+ /* AUTH */
+ .auth-wrapper { max-width: 400px; margin: 60px auto; }
+ .auth-tabs { display: flex; margin-bottom: 0; }
+ .auth-tabs button {
+ flex: 1; padding: 10px; border: 1px solid #ccc; background: #ecf0f1;
+ cursor: pointer; font-size: 14px; font-weight: bold;
+ }
+ .auth-tabs button.active { background: white; border-bottom: none; }
+ .auth-box { background: white; border: 1px solid #ccc; padding: 24px; }
+ .auth-form { display: none; }
+ .auth-form.active { display: block; }
+
+ /* FORMS */
+ .form-group { margin-bottom: 14px; }
+ .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #555; }
+ .form-group input,
+ .form-group select,
+ .form-group textarea {
+ width: 100%; padding: 8px 10px; border: 1px solid #ccc;
+ border-radius: 4px; font-size: 14px; outline: none;
+ }
+ .form-group input:focus,
+ .form-group textarea:focus,
+ .form-group select:focus { border-color: #2980b9; }
+ .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+ /* BUTTONS */
+ .btn { padding: 8px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; }
+ .btn-primary { background: #2980b9; color: white; }
+ .btn-primary:hover { background: #2471a3; }
+ .btn-success { background: #27ae60; color: white; }
+ .btn-success:hover { background: #219a52; }
+ .btn-danger { background: #e74c3c; color: white; }
+ .btn-danger:hover { background: #c0392b; }
+ .btn-gray { background: #95a5a6; color: white; }
+ .btn-gray:hover { background: #7f8c8d; }
+ .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+ /* CARDS */
+ .card { background: white; border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+ .card h3 { font-size: 16px; margin-bottom: 6px; color: #2c3e50; }
+ .card p { font-size: 13px; color: #666; margin-bottom: 4px; }
+ .card-actions { margin-top: 10px; display: flex; gap: 8px; }
+
+ /* BADGES */
+ .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+ .badge-free { background: #d5f5e3; color: #1e8449; }
+ .badge-premium { background: #fef9e7; color: #d68910; border: 1px solid #f0c03a; }
+ .badge-active { background: #d5f5e3; color: #1e8449; }
+ .badge-cancelled { background: #fde8e8; color: #c0392b; }
+ .badge-expired { background: #eee; color: #888; }
+
+ /* MESSAGES */
+ .msg-error { color: #e74c3c; font-size: 13px; margin-top: 6px; background: #fde8e8; padding: 8px 10px; border-radius: 4px; }
+ .msg-success { color: #27ae60; font-size: 13px; margin-top: 6px; background: #d5f5e3; padding: 8px 10px; border-radius: 4px; }
+ .hidden { display: none !important; }
+
+ /* TOAST */
+ #toast {
+ position: fixed; bottom: 24px; right: 24px;
+ background: #2c3e50; color: white;
+ padding: 12px 20px; border-radius: 6px;
+ font-size: 14px; display: none; z-index: 999;
+ box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+ }
+
+ /* SEARCH & FILTERS */
+ .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+ .toolbar input { padding: 7px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 220px; }
+ .filter-btn { padding: 6px 14px; border: 1px solid #ccc; border-radius: 20px; background: white; cursor: pointer; font-size: 13px; }
+ .filter-btn.active { background: #2980b9; color: white; border-color: #2980b9; }
+
+ /* PLANS */
+ .plans-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+ .plan-card { background: white; border: 2px solid #ddd; border-radius: 8px; padding: 20px; text-align: center; }
+ .plan-card.highlight { border-color: #2980b9; }
+ .plan-card h3 { font-size: 18px; color: #2c3e50; margin-bottom: 8px; }
+ .plan-card .price { font-size: 24px; font-weight: bold; color: #2980b9; margin-bottom: 10px; }
+ .plan-card .price span { font-size: 13px; color: #888; }
+ .plan-card ul { list-style: none; text-align: left; font-size: 13px; color: #555; margin-bottom: 16px; }
+ .plan-card ul li { padding: 3px 0; }
+
+ /* STATS */
+ .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+ .stat-card { background: white; border: 1px solid #ddd; border-radius: 6px; padding: 16px; text-align: center; }
+ .stat-card .num { font-size: 28px; font-weight: bold; color: #2980b9; }
+ .stat-card .lbl { font-size: 13px; color: #888; margin-top: 4px; }
+
+ /* MODAL */
+ .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+ .modal-bg.open { display: flex; }
+ .modal-box { background: white; border-radius: 8px; padding: 24px; width: 480px; max-height: 90vh; overflow-y: auto; }
+ .modal-box h3 { margin-bottom: 16px; font-size: 18px; color: #2c3e50; }
+ .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+ /* LESSON DETAIL */
+ .lesson-content { background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; padding: 16px; white-space: pre-wrap; font-size: 14px; line-height: 1.7; margin-top: 12px; }
+ .lock-box { background: #fff8e1; border: 1px solid #f0c03a; border-radius: 6px; padding: 24px; text-align: center; margin-top: 12px; }
+ .lock-box h3 { color: #d68910; margin-bottom: 8px; }
+ .stars span { font-size: 22px; cursor: pointer; color: #ccc; }
+ .stars span.on { color: #f39c12; }
+ .back-link { color: #2980b9; cursor: pointer; font-size: 14px; margin-bottom: 16px; display: inline-block; }
+ .back-link:hover { text-decoration: underline; }
+
+ @media (max-width: 600px) {
+ .plans-row, .stats-row, .form-row { grid-template-columns: 1fr; }
+ .navbar-links a span { display: none; }
+ }
+ </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar" id="navbar" style="display:none">
+ <h1>TutorLog</h1>
+ <div class="navbar-links">
+ <a onclick="go('home')"><span>Home</span></a>
+ <a onclick="go('lessons')"><span>Lessons</span></a>
+ <a onclick="go('subscription')"><span>Plans</span></a>
+ <a onclick="go('create')" id="nav-create" class="hidden"><span>Create</span></a>
+ <a onclick="go('mylessons')" id="nav-mine" class="hidden"><span>My Lessons</span></a>
+ <a onclick="go('profile')"><span>Profile</span></a>
+ <a onclick="doLogout()" class="logout">Logout</a>
+ </div>
+</div>
+<div id="nav-user" style="background:#34495e;color:#bdc3c7;font-size:12px;text-align:right;padding:4px 24px;display:none"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<div class="container">
+
+ <!-- â”€â”€ AUTH â”€â”€ -->
+ <div id="pg-auth" class="section active">
+ <div class="auth-wrapper">
+ <h2 style="text-align:center;margin-bottom:20px;color:#2c3e50">TutorLog</h2>
+ <div class="auth-tabs">
+ <button class="active" onclick="authTab('login', this)">Login</button>
+ <button onclick="authTab('register', this)">Register</button>
+ </div>
+ <div class="auth-box">
+ <!-- Login -->
+ <div id="af-login" class="auth-form active">
+ <div class="form-group"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com" /></div>
+ <div class="form-group"><label>Password</label><input type="password" id="li-pass" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" /></div>
+ <div id="li-err" class="hidden"></div>
+ <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Login</button>
+ </div>
+ <!-- Register -->
+ <div id="af-register" class="auth-form">
+ <div class="form-group"><label>Full Name</label><input type="text" id="re-name" placeholder="Chukwuemeka Obi" /></div>
+ <div class="form-group"><label>Email</label><input type="email" id="re-email" placeholder="chukwuemeka@example.com" /></div>
+ <div class="form-group"><label>Password</label><input type="password" id="re-pass" placeholder="Min 6 characters" /></div>
+ <div class="form-group">
+ <label>I am aâ€¦</label>
+ <select id="re-role"><option value="STUDENT">Student</option><option value="TUTOR">Tutor</option></select>
+ </div>
+ <div id="re-err" class="hidden"></div>
+ <button class="btn btn-success" style="width:100%" onclick="doRegister()">Create Account</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- â”€â”€ HOME â”€â”€ -->
+ <div id="pg-home" class="section">
+ <div class="page-title" id="home-title">Welcome!</div>
+ <div class="stats-row" id="home-stats"></div>
+ <div style="font-weight:bold;margin-bottom:12px;color:#555">Free Lessons</div>
+ <div id="home-free"></div>
+ </div>
+
+ <!-- â”€â”€ LESSONS â”€â”€ -->
+ <div id="pg-lessons" class="section">
+ <div class="page-title">Browse Lessons</div>
+ <div class="toolbar">
+ <input type="text" id="search-input" placeholder="Search title or subjectâ€¦" oninput="doSearch()" />
+ <button class="filter-btn active" onclick="filterBy('all',this)">All</button>
+ <button class="filter-btn" onclick="filterBy('FREE',this)">Free</button>
+ <button class="filter-btn" onclick="filterBy('PREMIUM',this)">Premium</button>
+ </div>
+ <div id="lessons-list"></div>
+ </div>
+
+ <!-- â”€â”€ LESSON DETAIL â”€â”€ -->
+ <div id="pg-detail" class="section">
+ <a class="back-link" onclick="go('lessons')">â† Back to Lessons</a>
+ <div id="detail-body"></div>
+ </div>
+
+ <!-- â”€â”€ SUBSCRIPTION â”€â”€ -->
+ <div id="pg-subscription" class="section">
+ <div class="page-title">Subscription Plans</div>
+ <div id="sub-active-info" class="card hidden" style="border-left:4px solid #27ae60;margin-bottom:20px"></div>
+ <div class="plans-row">
+ <div class="plan-card">
+ <h3>Basic</h3>
+ <div class="price">â‚¦7,500<span>/mo</span></div>
+ <ul><li> All free lessons</li><li> Premium access</li><li> 1 month</li><li> Priority support</li></ul>
+ <button class="btn btn-primary" style="width:100%" onclick="doSubscribe('BASIC')">Choose Basic</button>
+ </div>
+ <div class="plan-card highlight">
+ <div style="background:#2980b9;color:white;font-size:11px;font-weight:bold;text-align:center;padding:4px;border-radius:4px 4px 0 0;margin:-20px -20px 12px">MOST POPULAR</div>
+ <h3>Pro</h3>
+ <div class="price">â‚¦14,500<span>/mo</span></div>
+ <ul><li> All free lessons</li><li> Premium access</li><li> 1 month</li><li> Priority support</li></ul>
+ <button class="btn btn-primary" style="width:100%" onclick="doSubscribe('PRO')">Choose Pro</button>
+ </div>
+ <div class="plan-card">
+ <h3>Annual Pro</h3>
+ <div class="price">â‚¦99,000<span>/yr</span></div>
+ <ul><li> All free lessons</li><li> Premium access</li><li> 12 months</li><li> Priority support</li></ul>
+ <button class="btn btn-primary" style="width:100%" onclick="doSubscribe('ANNUAL_PRO')">Choose Annual</button>
+ </div>
+ </div>
+ <div id="sub-history-section" class="hidden">
+ <div style="font-weight:bold;margin-bottom:10px;color:#555">Subscription History</div>
+ <div id="sub-history-list"></div>
+ </div>
+ </div>
+
+ <!-- â”€â”€ CREATE LESSON â”€â”€ -->
+ <div id="pg-create" class="section">
+ <div class="page-title">Create New Lesson</div>
+ <div class="card">
+ <div class="form-row">
+ <div class="form-group"><label>Title *</label><input type="text" id="cl-title" placeholder="e.g. Intro to Algebra" /></div>
+ <div class="form-group"><label>Subject *</label>
+ <select id="cl-subject">
+ <option value="">-- Select Subject --</option>
+ <optgroup label="Sciences">
+ <option>Mathematics</option>
+ <option>Further Mathematics</option>
+ <option>Physics</option>
+ <option>Chemistry</option>
+ <option>Biology</option>
+ <option>Agricultural Science</option>
+ <option>Computer Science</option>
+ </optgroup>
+ <optgroup label="Arts & Humanities">
+ <option>English Language</option>
+ <option>Literature in English</option>
+ <option>Yoruba</option>
+ <option>Igbo</option>
+ <option>Hausa</option>
+ <option>Fine Arts</option>
+ <option>Music</option>
+ </optgroup>
+ <optgroup label="Social Sciences">
+ <option>Economics</option>
+ <option>Government</option>
+ <option>History</option>
+ <option>Geography</option>
+ <option>Civic Education</option>
+ <option>Social Studies</option>
+ </optgroup>
+ <optgroup label="Commercial">
+ <option>Accounting</option>
+ <option>Commerce</option>
+ <option>Business Studies</option>
+ <option>Marketing</option>
+ </optgroup>
+ <optgroup label="Vocational">
+ <option>Technical Drawing</option>
+ <option>Food & Nutrition</option>
+ <option>Home Economics</option>
+ <option>Physical Education</option>
+ </optgroup>
+ <optgroup label="Religious Studies">
+ <option>Christian Religious Studies</option>
+ <option>Islamic Religious Studies</option>
+ </optgroup>
+ </select>
+ </div>
+ </div>
+ <div class="form-group"><label>Description</label><input type="text" id="cl-desc" placeholder="Short overviewâ€¦" /></div>
+ <div class="form-group"><label>Content *</label><textarea id="cl-content" rows="7" placeholder="Write your lesson hereâ€¦"></textarea></div>
+ <div class="form-row">
+ <div class="form-group"><label>Duration (minutes) *</label><input type="number" id="cl-duration" placeholder="45" min="1" /></div>
+ <div class="form-group"><label>Access Type *</label><select id="cl-access"><option value="FREE">Free</option><option value="PREMIUM">Premium</option></select></div>
+ </div>
+ <div id="cl-msg" class="hidden"></div>
+ <button class="btn btn-success" onclick="doCreate()">Publish Lesson</button>
+ </div>
+ </div>
+
+ <!-- â”€â”€ MY LESSONS â”€â”€ -->
+ <div id="pg-mylessons" class="section">
+ <div class="page-title">My Lessons</div>
+ <div id="my-lessons-list"></div>
+ </div>
+
+ <!-- â”€â”€ PROFILE â”€â”€ -->
+ <div id="pg-profile" class="section">
+ <div class="page-title">Profile</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+ <div class="card" style="text-align:center">
+ <div style="font-size:48px;margin-bottom:8px" id="prof-avatar"></div>
+ <div style="font-size:20px;font-weight:bold" id="prof-name"></div>
+ <div style="color:#2980b9;font-size:13px;margin:4px 0" id="prof-role"></div>
+ <div style="color:#888;font-size:13px" id="prof-email"></div>
+ <div style="color:#555;font-size:13px;margin-top:8px" id="prof-bio"></div>
+ </div>
+ <div class="card">
+ <h3 style="margin-bottom:14px">Edit Profile</h3>
+ <div class="form-group"><label>Name</label><input type="text" id="ep-name" /></div>
+ <div class="form-group"><label>Bio</label><textarea id="ep-bio" rows="3"></textarea></div>
+ <div class="form-group"><label>New Password <small style="color:#aaa">(leave blank to keep)</small></label><input type="password" id="ep-pass" /></div>
+ <div id="ep-msg" class="hidden"></div>
+ <button class="btn btn-primary" onclick="doUpdateProfile()">Save Changes</button>
+ </div>
+ </div>
+ </div>
+
+</div><!-- /container -->
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="edit-modal">
+ <div class="modal-box">
+ <h3>Edit Lesson</h3>
+ <input type="hidden" id="em-id" />
+ <div class="form-row">
+ <div class="form-group"><label>Title</label><input type="text" id="em-title" /></div>
+ <div class="form-group"><label>Subject</label>
+ <select id="em-subject">
+ <option value="">-- Select Subject --</option>
+ <optgroup label="Sciences"><option>Mathematics</option><option>Further Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Agricultural Science</option><option>Computer Science</option></optgroup>
+ <optgroup label="Arts & Humanities"><option>English Language</option><option>Literature in English</option><option>Yoruba</option><option>Igbo</option><option>Hausa</option><option>Fine Arts</option><option>Music</option></optgroup>
+ <optgroup label="Social Sciences"><option>Economics</option><option>Government</option><option>History</option><option>Geography</option><option>Civic Education</option><option>Social Studies</option></optgroup>
+ <optgroup label="Commercial"><option>Accounting</option><option>Commerce</option><option>Business Studies</option><option>Marketing</option></optgroup>
+ <optgroup label="Vocational"><option>Technical Drawing</option><option>Food &amp; Nutrition</option><option>Home Economics</option><option>Physical Education</option></optgroup>
+ <optgroup label="Religious Studies"><option>Christian Religious Studies</option><option>Islamic Religious Studies</option></optgroup>
+ </select>
+ </div>
+ </div>
+ <div class="form-group"><label>Description</label><input type="text" id="em-desc" /></div>
+ <div class="form-group"><label>Content</label><textarea id="em-content" rows="5"></textarea></div>
+ <div class="form-row">
+ <div class="form-group"><label>Duration (min)</label><input type="number" id="em-duration" /></div>
+ <div class="form-group"><label>Access</label><select id="em-access"><option value="FREE">Free</option><option value="PREMIUM">Premium</option></select></div>
+ </div>
+ <div class="modal-footer">
+ <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+ <button class="btn btn-primary" onclick="submitEdit()">Save Changes</button>
+ </div>
+ </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let me = null, allLessons = [], curFilter = 'all', searchTimer;
+
+const tok = () => localStorage.getItem('tl_token');
+const setTok = t => localStorage.setItem('tl_token', t);
+const clrTok = () => localStorage.removeItem('tl_token');
+const hdr = () => ({ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok() });
+
+async function req(method, path, body) {
+ const r = await fetch(API+path, { method, headers: hdr(), body: body ? JSON.stringify(body) : undefined });
+ if (r.status === 204) return null;
+ const d = await r.json().catch(() => ({}));
+ if (!r.ok) throw new Error(d.message || 'HTTP '+r.status);
+ return d;
+}
+
+let toastTimer;
+function toast(msg, ok=true) {
+ const el = document.getElementById('toast');
+ el.textContent = msg;
+ el.style.background = ok ? '#27ae60' : '#e74c3c';
+ el.style.display = 'block';
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => el.style.display='none', 3000);
+}
+
+function showMsg(id, msg, ok) {
+ const el = document.getElementById(id);
+ el.className = ok ? 'msg-success' : 'msg-error';
+ el.textContent = msg;
+ el.classList.remove('hidden');
+}
+
+// â”€â”€ Boot â”€â”€
+window.onload = async () => {
+ if (tok()) { try { me = await req('GET','/users/me'); bootApp(); } catch { clrTok(); } }
+};
+
+function bootApp() {
+ document.getElementById('pg-auth').classList.remove('active');
+ document.getElementById('navbar').style.display = 'flex';
+ document.getElementById('nav-user').style.display = 'block';
+ document.getElementById('nav-user').textContent = me.name + ' Â· ' + me.role;
+ if (me.role === 'TUTOR' || me.role === 'ADMIN') {
+ document.getElementById('nav-create').classList.remove('hidden');
+ document.getElementById('nav-mine').classList.remove('hidden');
+ }
+ go('home');
+}
+
+function go(page) {
+ document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+ document.getElementById('pg-'+page).classList.add('active');
+ if (page==='home') loadHome();
+ if (page==='lessons') loadLessons();
+ if (page==='subscription') loadSub();
+ if (page==='mylessons') loadMine();
+ if (page==='profile') loadProfile();
+}
+
+function doLogout() { clrTok(); me=null; location.reload(); }
+
+// â”€â”€ Auth â”€â”€
+function authTab(tab, btn) {
+ document.querySelectorAll('.auth-tabs button').forEach(b => b.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById('af-login').classList.toggle('active', tab==='login');
+ document.getElementById('af-register').classList.toggle('active', tab==='register');
+}
+
+async function doLogin() {
+ const errEl = document.getElementById('li-err');
+ errEl.classList.add('hidden');
+ try {
+ const d = await fetch(API+'/auth/login', { method:'POST', headers:{'Content-Type':'application/json'},
+ body: JSON.stringify({ email: document.getElementById('li-email').value, password: document.getElementById('li-pass').value })
+ }).then(r=>r.json());
+ if (!d.token) throw new Error(d.message || 'Login failed');
+ setTok(d.token);
+ me = await req('GET','/users/me');
+ bootApp();
+ } catch(e) { showMsg('li-err', e.message, false); }
+}
+
+async function doRegister() {
+ const errEl = document.getElementById('re-err');
+ errEl.classList.add('hidden');
+ try {
+ const d = await fetch(API+'/auth/register', { method:'POST', headers:{'Content-Type':'application/json'},
+ body: JSON.stringify({ name: document.getElementById('re-name').value, email: document.getElementById('re-email').value,
+ password: document.getElementById('re-pass').value, role: document.getElementById('re-role').value })
+ }).then(r=>r.json());
+ if (!d.token) throw new Error(d.message || 'Registration failed');
+ setTok(d.token);
+ me = await req('GET','/users/me');
+ bootApp();
+ } catch(e) { showMsg('re-err', e.message, false); }
+}
+
+// â”€â”€ Home â”€â”€
+async function loadHome() {
+ document.getElementById('home-title').textContent = 'Welcome, ' + me.name + '! ';
+ const statsEl = document.getElementById('home-stats');
+ const freeEl = document.getElementById('home-free');
+ statsEl.innerHTML = freeEl.innerHTML = '<p style="color:#888">Loadingâ€¦</p>';
+ try {
+ const [lessons, sub] = await Promise.allSettled([req('GET','/lessons'), req('GET','/subscriptions/current')]);
+ const ls = lessons.value || [];
+ const s = sub.value;
+ statsEl.innerHTML = `
+ <div class="stat-card"><div class="num">${ls.length}</div><div class="lbl">Total Lessons</div></div>
+ <div class="stat-card"><div class="num">${ls.filter(l=>l.accessType==='FREE').length}</div><div class="lbl">Free Lessons</div></div>
+ <div class="stat-card"><div class="num" style="color:${s?'#27ae60':'#e74c3c'}">${s ? s.plan : 'None'}</div><div class="lbl">Your Plan</div></div>`;
+ } catch { statsEl.innerHTML = ''; }
+ try {
+ const free = await req('GET','/lessons/free');
+ freeEl.innerHTML = free.slice(0,4).map(lessonCard).join('') || '<p>No free lessons yet.</p>';
+ } catch(e) { freeEl.innerHTML = '<p style="color:red">'+e.message+'</p>'; }
+}
+
+// â”€â”€ Lessons â”€â”€
+async function loadLessons() {
+ document.getElementById('lessons-list').innerHTML = '<p style="color:#888">Loadingâ€¦</p>';
+ try { allLessons = await req('GET','/lessons'); renderList(); }
+ catch(e) { document.getElementById('lessons-list').innerHTML = '<p style="color:red">'+e.message+'</p>'; }
+}
+
+function renderList() {
+ const q = (document.getElementById('search-input').value||'').toLowerCase();
+ let ls = allLessons;
+ if (curFilter !== 'all') ls = ls.filter(l => l.accessType === curFilter);
+ if (q) ls = ls.filter(l => l.title.toLowerCase().includes(q) || l.subject.toLowerCase().includes(q));
+ document.getElementById('lessons-list').innerHTML = ls.length ? ls.map(lessonCard).join('') : '<p style="color:#888">No lessons found.</p>';
+}
+
+function filterBy(type, btn) {
+ curFilter = type;
+ document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ renderList();
+}
+function doSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(renderList, 300); }
+
+function starsHtml(rating) {
+ let s=''; for(let i=1;i<=5;i++) s+=`<span style="color:${i<=Math.round(rating)?'#f39c12':'#ccc'}">*</span>`; return s;
+}
+
+function lessonCard(l) {
+ return `<div class="card" style="cursor:pointer" onclick="openLesson('${l.id}')">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start">
+ <h3>${esc(l.title)}</h3>
+ <span class="badge ${l.accessType==='FREE'?'badge-free':'badge-premium'}">${l.accessType}</span>
+ </div>
+ <p> ${esc(l.subject)} &nbsp;|&nbsp; ${l.durationMinutes} min &nbsp;|&nbsp; ${starsHtml(l.rating)} ${l.rating.toFixed(1)}</p>
+ ${l.description ? `<p>${esc(l.description)}</p>` : ''}
+ <p style="font-size:12px;color:#aaa"> ${l.viewCount} views | By ${esc(l.tutorName||'Unknown')}</p>
+ </div>`;
+}
+
+async function openLesson(id) {
+ go('detail');
+ const el = document.getElementById('detail-body');
+ el.innerHTML = '<p style="color:#888">Loadingâ€¦</p>';
+ try {
+ const l = await req('GET','/lessons/'+id);
+ const starBtns = [1,2,3,4,5].map(n =>
+ `<span onclick="doRate('${id}',${n})" style="cursor:pointer;font-size:22px;color:${n<=Math.round(l.rating)?'#f39c12':'#ccc'}">*</span>`
+ ).join('');
+ el.innerHTML = `
+ <h2 style="font-size:22px;color:#2c3e50;margin-bottom:8px">${esc(l.title)}</h2>
+ <p style="color:#666;font-size:13px;margin-bottom:12px">
+ ${esc(l.subject)} &nbsp;|&nbsp; ${l.durationMinutes} min &nbsp;|&nbsp;
+ <span class="badge ${l.accessType==='FREE'?'badge-free':'badge-premium'}">${l.accessType}</span> &nbsp;|&nbsp;
+ By <b>${esc(l.tutorName||'Unknown')}</b>
+ </p>
+ ${l.description ? `<p style="margin-bottom:12px">${esc(l.description)}</p>` : ''}
+ <div style="margin-bottom:16px"><span style="font-size:13px;color:#888">Rate this lesson: </span>${starBtns}
+ <span style="font-size:13px;color:#888">${l.rating.toFixed(1)} (${l.ratingCount} ratings)</span></div>
+ ${l.content
+ ? `<div class="lesson-content">${esc(l.content)}</div>`
+ : `<div class="lock-box"><h3>Premium Content (Locked)</h3>
+ <p style="color:#666;margin-bottom:12px">Subscribe to unlock this lesson.</p>
+ <button class="btn btn-primary" onclick="go('subscription')">View Plans</button></div>`}`;
+ } catch(e) { el.innerHTML = '<p style="color:red">'+e.message+'</p>'; }
+}
+
+async function doRate(id, stars) {
+ try { await req('POST','/lessons/'+id+'/rate',{stars}); toast('Rating saved!'); openLesson(id); }
+ catch(e) { toast(e.message, false); }
+}
+
+// â”€â”€ Create Lesson â”€â”€
+async function doCreate() {
+ document.getElementById('cl-msg').classList.add('hidden');
+ try {
+ await req('POST','/lessons',{
+ title: document.getElementById('cl-title').value,
+ subject: document.getElementById('cl-subject').value,
+ description: document.getElementById('cl-desc').value,
+ content: document.getElementById('cl-content').value,
+ durationMinutes: parseInt(document.getElementById('cl-duration').value),
+ accessType: document.getElementById('cl-access').value
+ });
+ showMsg('cl-msg','Lesson published successfully!',true);
+ ['cl-title','cl-desc','cl-content','cl-duration'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('cl-subject').selectedIndex = 0;
+ toast('Lesson created!');
+ } catch(e) { showMsg('cl-msg', e.message, false); }
+}
+
+// â”€â”€ My Lessons â”€â”€
+async function loadMine() {
+ const el = document.getElementById('my-lessons-list');
+ el.innerHTML = '<p style="color:#888">Loadingâ€¦</p>';
+ try {
+ const ls = await req('GET','/lessons/tutor/'+me.id);
+ el.innerHTML = ls.length ? ls.map(l => `
+ <div class="card">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+ <h3>${esc(l.title)}</h3>
+ <span class="badge ${l.accessType==='FREE'?'badge-free':'badge-premium'}">${l.accessType}</span>
+ </div>
+ <p> ${esc(l.subject)} &nbsp;|&nbsp; ${l.durationMinutes} min &nbsp;|&nbsp; ${starsHtml(l.rating)} ${l.rating.toFixed(1)}</p>
+ <div class="card-actions">
+ <button class="btn btn-primary btn-sm" onclick='openEdit(${JSON.stringify(l)})'>Edit Edit</button>
+ <button class="btn btn-danger btn-sm" onclick="doDelete('${l.id}')">Delete Delete</button>
+ </div>
+ </div>`).join('') : '<p style="color:#888">You have no lessons yet.</p>';
+ } catch(e) { el.innerHTML = '<p style="color:red">'+e.message+'</p>'; }
+}
+
+function openEdit(l) {
+ document.getElementById('em-id').value = l.id;
+ document.getElementById('em-title').value = l.title || '';
+ // try to match subject dropdown, fall back to first option
+ const emSub = document.getElementById('em-subject');
+ emSub.value = l.subject || '';
+ if (!emSub.value) emSub.selectedIndex = 0;
+ document.getElementById('em-desc').value = l.description || '';
+ document.getElementById('em-content').value = l.content || '';
+ document.getElementById('em-duration').value= l.durationMinutes || '';
+ document.getElementById('em-access').value = l.accessType || 'FREE';
+ document.getElementById('edit-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('edit-modal').classList.remove('open'); }
+
+async function submitEdit() {
+ const id = document.getElementById('em-id').value;
+ try {
+ await req('PUT','/lessons/'+id,{
+ title: document.getElementById('em-title').value,
+ subject: document.getElementById('em-subject').value,
+ description: document.getElementById('em-desc').value,
+ content: document.getElementById('em-content').value,
+ durationMinutes: parseInt(document.getElementById('em-duration').value),
+ accessType: document.getElementById('em-access').value
+ });
+ closeModal(); toast('Lesson updated!'); loadMine();
+ } catch(e) { toast(e.message, false); }
+}
+
+async function doDelete(id) {
+ if (!confirm('Delete this lesson?')) return;
+ try { await req('DELETE','/lessons/'+id); toast('Deleted!'); loadMine(); }
+ catch(e) { toast(e.message, false); }
+}
+
+// â”€â”€ Subscription â”€â”€
+async function loadSub() {
+ const infoEl = document.getElementById('sub-active-info');
+ const histSec = document.getElementById('sub-history-section');
+ try {
+ const s = await req('GET','/subscriptions/current');
+ if (s) {
+ infoEl.classList.remove('hidden');
+ infoEl.innerHTML = `<p>Active plan: <b>${s.plan}</b> &nbsp;â€”&nbsp; expires <b>${s.expiryDate}</b> &nbsp;
+ <button class="btn btn-danger btn-sm" onclick="doCancelSub()">Cancel</button></p>`;
+ } else { infoEl.classList.add('hidden'); }
+ } catch { infoEl.classList.add('hidden'); }
+ try {
+ const hist = await req('GET','/subscriptions/history');
+ if (hist.length) {
+ histSec.classList.remove('hidden');
+ document.getElementById('sub-history-list').innerHTML = hist.map(s => `
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">
+ <span><b>${s.plan}</b></span>
+ <span style="font-size:13px;color:#888">${s.startDate} â†’ ${s.expiryDate||'â€”'}</span>
+ <span class="badge badge-${s.status.toLowerCase()}">${s.status}</span>
+ </div>`).join('');
+ } else { histSec.classList.add('hidden'); }
+ } catch {}
+}
+
+async function doSubscribe(plan) {
+ if (!confirm('Subscribe to '+plan+'?')) return;
+ try { await req('POST','/subscriptions',{plan}); toast('Subscribed to '+plan+'!'); loadSub(); }
+ catch(e) { toast(e.message, false); }
+}
+async function doCancelSub() {
+ if (!confirm('Cancel your subscription?')) return;
+ try { await req('DELETE','/subscriptions/cancel'); toast('Subscription cancelled'); loadSub(); }
+ catch(e) { toast(e.message, false); }
+}
+
+// â”€â”€ Profile â”€â”€
+async function loadProfile() {
+ try {
+ const u = await req('GET','/users/me');
+ document.getElementById('prof-name').textContent = u.name;
+ document.getElementById('prof-role').textContent = u.role;
+ document.getElementById('prof-email').textContent = u.email;
+ document.getElementById('prof-bio').textContent = u.bio || '';
+ document.getElementById('ep-name').value = u.name;
+ document.getElementById('ep-bio').value = u.bio || '';
+ document.getElementById('ep-pass').value = '';
+ } catch(e) { toast(e.message, false); }
+}
+
+async function doUpdateProfile() {
+ const updates = { name: document.getElementById('ep-name').value, bio: document.getElementById('ep-bio').value };
+ const pw = document.getElementById('ep-pass').value;
+ if (pw) updates.password = pw;
+ try {
+ await req('PUT','/users/me', updates);
+ showMsg('ep-msg','Profile updated!', true);
+ toast('Profile saved!');
+ loadProfile();
+ } catch(e) { showMsg('ep-msg', e.message, false); }
+}
+
+function esc(s) {
+ if (!s) return '';
+ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
+

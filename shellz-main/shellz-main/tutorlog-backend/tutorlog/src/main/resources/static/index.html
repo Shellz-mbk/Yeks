@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorLog</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+  <header id="app-header" class="topbar hidden">
+    <div class="brand">
+      <h1>TutorLog</h1>
+      <p>Learning platform</p>
+    </div>
+    <nav class="nav-links">
+      <button type="button" class="nav-btn" data-route="dashboard">Dashboard</button>
+      <button type="button" class="nav-btn" data-route="lessons">Lessons</button>
+      <button type="button" class="nav-btn" id="nav-subscriptions" data-route="subscriptions">Subscriptions</button>
+      <button type="button" class="nav-btn hidden" id="nav-tutor" data-route="tutor">Tutor Studio</button>
+      <button type="button" class="nav-btn" data-route="profile">Profile</button>
+      <button type="button" class="nav-btn nav-logout" id="logout-btn">Logout</button>
+    </nav>
+  </header>
+  <main class="container">
+    <section id="view-auth" class="view active">
+      <div class="auth-card">
+        <h2>Welcome to TutorLog</h2>
+        <p class="muted">Login or create an account to continue.</p>
+        <div class="auth-tabs">
+          <button type="button" id="tab-login" class="auth-tab active">Login</button>
+          <button type="button" id="tab-register" class="auth-tab">Register</button>
+        </div>
+        <form id="login-form" class="form auth-form">
+          <label class="form-row">
+            <span>Email</span>
+            <input type="email" id="login-email" required />
+          </label>
+          <label class="form-row">
+            <span>Password</span>
+            <input type="password" id="login-password" required />
+          </label>
+          <div id="login-message" class="form-message hidden"></div>
+          <button class="btn btn-primary" type="submit">Login</button>
+        </form>
+        <form id="register-form" class="form auth-form hidden">
+          <label class="form-row">
+            <span>Full Name</span>
+            <input type="text" id="register-name" required />
+          </label>
+          <label class="form-row">
+            <span>Email</span>
+            <input type="email" id="register-email" required />
+          </label>
+          <label class="form-row">
+            <span>Password</span>
+            <input type="password" id="register-password" minlength="6" required />
+          </label>
+          <label class="form-row">
+            <span>Role</span>
+            <select id="register-role" required>
+              <option value="student">Student</option>
+              <option value="tutor">Tutor</option>
+            </select>
+          </label>
+          <div id="register-message" class="form-message hidden"></div>
+          <button class="btn btn-success" type="submit">Create account</button>
+        </form>
+      </div>
+    </section>
+    <section id="view-dashboard" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h2 id="dashboard-title">Dashboard</h2>
+          <p class="muted" id="dashboard-userline"></p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <p>Total lessons</p>
+          <h3 id="stat-total-lessons">0</h3>
+        </article>
+        <article class="stat-card">
+          <p>Free lessons</p>
+          <h3 id="stat-free-lessons">0</h3>
+        </article>
+        <article class="stat-card">
+          <p>Current plan</p>
+          <h3 id="stat-plan">None</h3>
+        </article>
+      </div>
+      <div class="section-header">
+        <h3>Featured free lessons</h3>
+      </div>
+      <div id="dashboard-free-lessons" class="card-grid"></div>
+    </section>
+    <section id="view-lessons" class="view hidden">
+      <div class="section-header">
+        <h2>Lessons</h2>
+      </div>
+      <div class="toolbar">
+        <input id="lesson-search" type="text" placeholder="Search by title or subject..." />
+        <div class="filter-group">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="FREE">Free</button>
+          <button type="button" class="chip" data-filter="PREMIUM">Premium</button>
+        </div>
+      </div>
+      <div id="lesson-list" class="stack"></div>
+    </section>
+    <section id="view-lesson-detail" class="view hidden">
+      <div class="section-header">
+        <button type="button" class="btn btn-outline" id="detail-back-btn">← Back to lessons</button>
+      </div>
+      <div id="lesson-detail-content"></div>
+    </section>
+    <section id="view-subscriptions" class="view hidden">
+      <div class="section-header">
+        <h2>Subscriptions</h2>
+      </div>
+      <div id="subscription-message" class="inline-message hidden"></div>
+      <div id="current-subscription" class="panel hidden"></div>
+      <div class="plans-grid">
+        <article class="plan-card">
+          <h3>Basic</h3>
+          <p class="plan-price">Monthly</p>
+          <p>Access premium lessons for 1 month.</p>
+          <button type="button" class="btn btn-primary plan-btn" data-plan="BASIC">Choose BASIC</button>
+        </article>
+        <article class="plan-card plan-highlight">
+          <h3>Pro</h3>
+          <p class="plan-price">Monthly</p>
+          <p>Premium access with priority support.</p>
+          <button type="button" class="btn btn-primary plan-btn" data-plan="PRO">Choose PRO</button>
+        </article>
+        <article class="plan-card">
+          <h3>Annual Pro</h3>
+          <p class="plan-price">Yearly</p>
+          <p>Premium access for 12 months.</p>
+          <button type="button" class="btn btn-primary plan-btn" data-plan="ANNUAL_PRO">Choose ANNUAL_PRO</button>
+        </article>
+      </div>
+      <button type="button" id="cancel-subscription-btn" class="btn btn-danger hidden">Cancel active subscription</button>
+      <div class="section-header">
+        <h3>Subscription history</h3>
+      </div>
+      <div id="subscription-history" class="stack"></div>
+    </section>
+    <section id="view-tutor" class="view hidden">
+      <div class="section-header">
+        <h2>Tutor Studio</h2>
+      </div>
+      <div id="tutor-message" class="inline-message hidden"></div>
+      <div class="two-col">
+        <div class="panel">
+          <h3 id="tutor-form-title">Create lesson</h3>
+          <form id="tutor-lesson-form" class="form">
+            <label class="form-row">
+              <span>Title *</span>
+              <input type="text" id="tutor-title" required />
+            </label>
+            <label class="form-row">
+              <span>Subject *</span>
+              <input type="text" id="tutor-subject" required />
+            </label>
+            <label class="form-row">
+              <span>Description</span>
+              <textarea id="tutor-description" rows="2"></textarea>
+            </label>
+            <label class="form-row">
+              <span>Content *</span>
+              <textarea id="tutor-content" rows="6" required></textarea>
+            </label>
+            <div class="form-inline">
+              <label class="form-row">
+                <span>Duration (minutes) *</span>
+                <input type="number" min="1" id="tutor-duration" required />
+              </label>
+              <label class="form-row">
+                <span>Access *</span>
+                <select id="tutor-access" required>
+                  <option value="FREE">FREE</option>
+                  <option value="PREMIUM">PREMIUM</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-success" id="tutor-submit-btn">Publish lesson</button>
+              <button type="button" class="btn btn-outline hidden" id="tutor-cancel-edit-btn">Cancel edit</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>My lessons</h3>
+          <div id="tutor-lessons-list" class="stack"></div>
+        </div>
+      </div>
+    </section>
+    <section id="view-profile" class="view hidden">
+      <div class="section-header">
+        <h2>Profile</h2>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Account details</h3>
+          <dl class="profile-list">
+            <div>
+              <dt>Name</dt>
+              <dd id="profile-name-value">-</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd id="profile-email-value">-</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd id="profile-role-value">-</dd>
+            </div>
+            <div>
+              <dt>Bio</dt>
+              <dd id="profile-bio-value">-</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="panel">
+          <h3>Edit profile</h3>
+          <form id="profile-form" class="form">
+            <label class="form-row">
+              <span>Name</span>
+              <input type="text" id="profile-name-input" />
+            </label>
+            <label class="form-row">
+              <span>Bio</span>
+              <textarea id="profile-bio-input" rows="3"></textarea>
+            </label>
+            <label class="form-row">
+              <span>New password (optional)</span>
+              <input type="password" id="profile-password-input" minlength="6" />
+            </label>
+            <div id="profile-message" class="form-message hidden"></div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
